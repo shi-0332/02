@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>学生账单AI智能分析平台 · 看板</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <h1>学生账单AI智能分析平台</h1>
+    <div class="tag">Student Bill AI Analysis Platform · 动态网页（数据本地保存）</div>
+  </header>
+  <nav class="nav">
+    <a href="index.html" class="on">📊 看板</a>
+    <a href="add.html">✏️ 记一笔</a>
+    <a href="report.html">🤖 AI 报告</a>
+    <a href="export.html">📤 导出账单</a>
+    <a href="budget.html">🎯 预算设置</a>
+  </nav>
+  <main class="wrap">
+    <div class="actions">
+      <a class="btn" href="add.html">＋ 记一笔</a>
+      <a class="btn green" href="report.html">生成 AI 报告</a>
+      <a class="btn ghost" href="export.html">导出账单</a>
+      <a class="btn red" href="budget.html">预算设置</a>
+    </div>
+    <div class="opts">
+      <span class="lb">分类：</span>
+      <select id="catSel">
+        <option value="all">全部分类</option><option value="餐饮">餐饮</option>
+        <option value="学习">学习</option><option value="娱乐">娱乐</option>
+        <option value="购物">购物</option><option value="交通">交通</option>
+      </select>
+      <span class="lb">范围：</span>
+      <select id="rangeSel">
+        <option value="month">本月</option><option value="3">近三月</option><option value="year">本年</option>
+      </select>
+      <label><input type="checkbox" id="onlyOut" checked>仅看支出</label>
+      <label><input type="checkbox" id="withWarn" checked>含预算预警</label>
+    </div>
+    <div class="cards">
+      <div class="card"><div class="k">本期收入</div><div class="v green" id="cIn">¥0</div></div>
+      <div class="card"><div class="k">本期支出</div><div class="v red" id="cOut">¥0</div></div>
+      <div class="card"><div class="k">月度预算</div><div class="v" id="cBudget">¥0</div></div>
+      <div class="card"><div class="k">结余</div><div class="v" id="cLeft">¥0</div></div>
+    </div>
+    <div class="warn" id="warnBar"></div>
+    <div class="grid">
+      <div class="panel"><h3>消费分类占比</h3><div id="pie" class="chart"></div></div>
+      <div class="panel"><h3>月度收支趋势</h3><div id="line" class="chart"></div></div>
+    </div>
+    <div class="bill-list">
+      <h3>账单明细</h3>
+      <table><thead><tr><th>日期</th><th>类型</th><th>分类</th><th>金额</th><th>备注</th><th>操作</th></tr></thead>
+      <tbody id="billBody"></tbody></table>
+    </div>
+    <div class="foot">学生账单AI智能分析平台 · Web + 数据可视化 + 大模型调用 · 计算机科学与技术专业实训</div>
+  </main>
+  <script src="app.js"></script>
+  <script>
+    const S=DB.get();
+    document.getElementById('catSel').value=S.ui.cat||'all';
+    document.getElementById('rangeSel').value=S.ui.range||'month';
+    document.getElementById('onlyOut').checked=S.ui.onlyOut!==false;
+    document.getElementById('withWarn').checked=S.ui.withWarn!==false;
+    const saveUI=()=>{const d=DB.get();d.ui={cat:v('catSel'),range:v('rangeSel'),onlyOut:c('onlyOut'),withWarn:c('withWarn')};DB.set(d);};
+    const v=id=>document.getElementById(id).value, c=id=>document.getElementById(id).value==='on'||document.getElementById(id).checked;
+    ['catSel','rangeSel','onlyOut','withWarn'].forEach(id=>document.getElementById(id).addEventListener('change',()=>{saveUI();render();}));
+    render();
+  </script>
+</body>
+</html>

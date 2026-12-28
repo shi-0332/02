@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>导出账单 · 学生账单AI智能分析平台</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top"><h1>导出账单</h1><div class="tag">把当前账单库导出为 CSV，可直接用 Excel 打开</div></header>
+  <nav class="nav"><a href="index.html">📊 看板</a><a href="add.html">✏️ 记一笔</a><a href="report.html">🤖 AI 报告</a><a href="export.html" class="on">📤 导出账单</a><a href="budget.html">🎯 预算设置</a></nav>
+  <main class="wrap">
+    <div class="actions"><button class="btn" id="csv">下载 CSV</button><button class="btn ghost" id="clr">清空全部账单</button><a class="btn ghost" href="index.html">返回看板</a></div>
+    <div class="bill-list"><h3>当前账单库（<span id="cnt">0</span> 条）</h3>
+      <table><thead><tr><th>日期</th><th>类型</th><th>分类</th><th>金额</th><th>备注</th></tr></thead><tbody id="tb"></tbody></table>
+    </div>
+  </main>
+  <script src="app.js"></script>
+  <script>
+    const draw=()=>{
+      const d=DB.get();
+      document.getElementById('cnt').textContent=d.bills.length;
+      document.getElementById('tb').innerHTML=d.bills.map(b=>`<tr><td>${b.date}</td><td>${b.type}</td><td>${b.cat}</td><td><b>${Y(b.money)}</b></td><td>${b.remark||'—'}</td></tr>`).join('')||'<tr><td colspan="5" style="text-align:center;color:#7a8296">暂无账单</td></tr>';
+    };
+    document.getElementById('csv').onclick=()=>{
+      const d=DB.get();
+      if(!d.bills.length){alert('暂无账单可导出');return;}
+      const csv='日期,类型,分类,金额,备注\n'+d.bills.map(b=>[b.date,b.type,b.cat,b.money,(b.remark||'')].join(',')).join('\n');
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));
+      a.download='学生账单.csv'; a.click();
+    };
+    document.getElementById('clr').onclick=()=>{ if(confirm('确认清空全部账单？')){DB.set({bills:[],budget:DB.get().budget,ui:{}});draw();} };
+    draw();
+  </script>
+</body>
+</html>

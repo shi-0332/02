@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>记一笔 · 学生账单AI智能分析平台</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top"><h1>记一笔</h1><div class="tag">录入收支后自动进入账单库，看板图表与 AI 报告同步更新</div></header>
+  <nav class="nav"><a href="index.html">📊 看板</a><a href="add.html" class="on">✏️ 记一笔</a><a href="report.html">🤖 AI 报告</a><a href="export.html">📤 导出账单</a><a href="budget.html">🎯 预算设置</a></nav>
+  <main class="wrap">
+    <div class="panel form">
+      <div class="fld"><label>类型</label>
+        <div class="seg"><label><input type="radio" name="t" value="支出" checked>支出</label><label><input type="radio" name="t" value="收入">收入</label></div>
+      </div>
+      <div class="fld"><label>金额（元）</label><input id="money" type="number" min="0.01" step="0.01" placeholder="如 35.5"></div>
+      <div class="fld"><label>分类</label>
+        <select id="cat"><option>餐饮</option><option>学习</option><option>娱乐</option><option>购物</option><option>交通</option><option>工资/生活费</option><option>兼职</option><option>其他</option></select>
+      </div>
+      <div class="fld"><label>日期</label><input id="date" type="date"></div>
+      <div class="fld"><label>备注</label><input id="remark" placeholder="选填，如 食堂午餐"></div>
+      <div class="acts"><button class="btn" id="save">保存并回到看板</button><button class="btn ghost" id="saveAgain">继续记一笔</button></div>
+      <div class="msg" id="msg"></div>
+    </div>
+  </main>
+  <script src="app.js"></script>
+  <script>
+    document.getElementById('date').value=new Date().toISOString().slice(0,10);
+    const t=v=>document.querySelector('input[name=t]:checked').value;
+    const go=(back)=>{
+      const m=parseFloat(document.getElementById('money').value);
+      if(!(m>0)){document.getElementById('msg').textContent='⚠ 金额必须大于 0';return;}
+      const d=DB.get();
+      d.bills.unshift({id:Date.now(),type:t(),cat:document.getElementById('cat').value,money:m,date:document.getElementById('date').value,remark:document.getElementById('remark').value.trim()});
+      DB.set(d);
+      if(back){location.href='index.html';}
+      else{document.getElementById('money').value='';document.getElementById('remark').value='';document.getElementById('msg').textContent='✓ 已保存，继续录入';}
+    };
+    document.getElementById('save').onclick=()=>go(true);
+    document.getElementById('saveAgain').onclick=()=>go(false);
+  </script>
+</body>
+</html>

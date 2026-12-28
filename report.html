@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>AI 消费报告 · 学生账单AI智能分析平台</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top"><h1>AI 消费分析报告</h1><div class="tag">基于你录入的真实账单实时生成</div></header>
+  <nav class="nav"><a href="index.html">📊 看板</a><a href="add.html">✏️ 记一笔</a><a href="report.html" class="on">🤖 AI 报告</a><a href="export.html">📤 导出账单</a><a href="budget.html">🎯 预算设置</a></nav>
+  <main class="wrap">
+    <div class="actions"><button class="btn" id="gen">重新生成</button><a class="btn ghost" href="index.html">返回看板</a></div>
+    <div class="report"><h3>本月消费报告</h3><div id="body"></div></div>
+    <div class="report"><h3>省钱建议</h3>
+      <ul class="tips"><li>给最高开销分类设置周上限，超限时只记必要支出。</li><li>大件购物加入购物车冷静 24 小时再决定是否下单。</li><li>每周固定一天做消费复盘，把零散小吃、打车单独统计。</li></ul>
+    </div>
+  </main>
+  <script src="app.js"></script>
+  <script>
+    const build=()=>{
+      const s=summary('month','支出'),all=summary('month',''),b=DB.get().budget;
+      if(!s.total){document.getElementById('body').innerHTML='<div class="sec">暂无支出数据，先去 <a href="add.html">记一笔</a> 再生成报告。</div>';return;}
+      const top=Object.entries(s.cat).sort((x,y)=>y[1]-x[1]);
+      const pct=x=>Math.round(x/s.total*100), over=s.total-b;
+      const lines=[
+        ['一、消费概况',`本月共 ${s.count} 笔支出，合计 ${Y(s.total)}；收入 ${Y(all.in)}，结余 ${Y(all.in-s.total)}。`],
+        ['二、高开销分析',`${top[0][0]}占比最高（${pct(top[0][1])}%）${top[1]?'，其次为'+top[1][0]+'（'+pct(top[1][1])+'%）':''}，是当前开销的主要来源。`],
+        ['三、预算评估', over>0?`支出已超预算 ${Y(over)}，建议本周起控制非必要支出。`:`支出在预算 ${Y(b)} 以内，结余 ${Y(all.in-s.total)}，保持得不错。`],
+        ['四、省钱建议',`优先压缩${top[0][0]}与${top[1]?top[1][0]:'其他'}的非必要部分，目标下月降低 10%。`]
+      ];
+      document.getElementById('body').innerHTML=lines.map(l=>`<div class="sec"><b>${l[0]}：</b>${l[1]}</div>`).join('');
+    };
+    document.getElementById('gen').onclick=build; build();
+  </script>
+</body>
+</html>
